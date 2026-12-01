@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Gateway {{ gateway.device_name }} - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">{{ gateway.device_name }} <span class="badge bg-secondary-subtle text-secondary fs-6">{{ gateway.carrier }} {{ gateway.connection_type }}</span></h3>
+        <p class="text-muted small mb-0">Strict loopback binding: <code>127.0.0.1:{{ gateway.tunnel_bind_port }}</code> (Never exposed publicly)</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'gateway_probe' gateway.pk %}" class="btn btn-success btn-sm">Probe Connectivity</a>
+        <a href="{% url 'gateway_script_download' gateway.pk %}" class="btn btn-outline-primary btn-sm">Download Reverse SSH Script</a>
+        <a href="{% url 'gateway_list' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Reverse SSH Tunnel Provisioning Script (Termux / Linux)</div>
+            <div class="card-body">
+                <pre class="bg-dark text-light p-3 rounded small mb-0" style="max-height: 300px; overflow:auto;"><code>{{ ssh_script }}</code></pre>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">WireGuard Client Configuration</div>
+            <div class="card-body">
+                <pre class="bg-dark text-light p-3 rounded small mb-0" style="max-height: 300px; overflow:auto;"><code>{{ wg_config }}</code></pre>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Recent Gateway Heartbeats</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0 small">
+            <thead class="table-light"><tr><th>Timestamp</th><th>Status</th><th>Observed Public IP</th><th>Latency</th></tr></thead>
+            <tbody>
+                {% for hb in recent_heartbeats %}
+                    <tr>
+                        <td>{{ hb.created_at|date:"Y-m-d H:i:s" }}</td>
+                        <td><span class="badge {% if hb.status == 'ONLINE' %}bg-success{% else %}bg-secondary{% endif %}">{{ hb.status }}</span></td>
+                        <td class="font-monospace">{{ hb.observed_public_ip|default:"-" }}</td>
+                        <td>{{ hb.latency_ms }} ms</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">No heartbeats recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

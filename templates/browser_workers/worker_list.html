@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block title %}Browser Workers - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">10. Browser Worker Nodes</h3>
+        <p class="text-muted small mb-0">Independent execution processes, real-time CPU/RAM telemetry, and bounded concurrency</p>
+    </div>
+    <a href="{% url 'worker_trigger_heartbeat' %}" class="btn btn-primary btn-sm">
+        <i class="fa-solid fa-heart-pulse me-1"></i> Capture Local Telemetry Heartbeat
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">Registered Worker Processes ({{ workers.count }})</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Worker Name</th>
+                        <th>Hostname</th>
+                        <th>Status</th>
+                        <th>Concurrency</th>
+                        <th>CPU / RAM</th>
+                        <th>Last Heartbeat</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for w in workers %}
+                        <tr>
+                            <td><a href="{% url 'worker_detail' w.pk %}" class="fw-bold text-decoration-none">{{ w.name }}</a></td>
+                            <td><code>{{ w.hostname|default:"-" }}</code></td>
+                            <td>
+                                {% if w.status == 'ONLINE' %}
+                                    <span class="badge bg-success">Online</span>
+                                {% elif w.status == 'BUSY' %}
+                                    <span class="badge bg-warning text-dark">Busy</span>
+                                {% elif w.status == 'ERROR' %}
+                                    <span class="badge bg-danger">Degraded</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ w.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ w.current_concurrency }} / {{ w.max_concurrency }}</td>
+                            <td>CPU: <strong>{{ w.cpu_percent }}%</strong> | RAM: <strong>{{ w.ram_percent }}%</strong></td>
+                            <td class="text-muted">{{ w.last_heartbeat|timesince|default:"Never" }} ago</td>
+                            <td class="text-end">
+                                <a href="{% url 'worker_toggle_status' w.pk %}" class="btn btn-outline-secondary btn-sm py-0 px-2">
+                                    {% if w.is_active %}Disable{% else %}Enable{% endif %}
+                                </a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                No workers registered yet. Click <strong>Capture Local Telemetry Heartbeat</strong> to register the primary node.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

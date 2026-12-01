@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}{{ profile.name }} - Browser Profile{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">{{ profile.name }} <span class="badge bg-secondary-subtle text-secondary fs-6">v{{ profile.version }}</span></h3>
+        <p class="text-muted small mb-0">{{ profile.description|default:"No description provided" }}</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'profile_edit' profile.pk %}" class="btn btn-outline-secondary btn-sm">Edit Profile</a>
+        <a href="{% url 'profile_list' %}" class="btn btn-outline-secondary btn-sm">Back to Profiles</a>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Current Playwright Parameters</div>
+            <div class="card-body">
+                <table class="table table-sm table-borderless small mb-0">
+                    <tr><td class="text-muted" style="width: 140px;">Engine:</td><td><strong>{{ profile.engine|upper }}</strong></td></tr>
+                    <tr><td class="text-muted">Viewport:</td><td>{{ profile.viewport_width }} x {{ profile.viewport_height }}</td></tr>
+                    <tr><td class="text-muted">Screen:</td><td>{{ profile.screen_width }} x {{ profile.screen_height }}</td></tr>
+                    <tr><td class="text-muted">Scale Factor:</td><td>{{ profile.device_scale_factor }}x</td></tr>
+                    <tr><td class="text-muted">Emulation:</td><td>{% if profile.is_emulated %}Yes ({{ profile.emulated_device_name }}){% else %}No (Desktop){% endif %}</td></tr>
+                    <tr><td class="text-muted">Touch Enabled:</td><td>{{ profile.has_touch|yesno:"Yes,No" }}</td></tr>
+                    <tr><td class="text-muted">Locale:</td><td>{{ profile.locale }}</td></tr>
+                    <tr><td class="text-muted">Timezone:</td><td>{{ profile.timezone_id }}</td></tr>
+                    <tr><td class="text-muted">User-Agent:</td><td class="font-monospace text-break">{{ profile.user_agent }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header">Configuration Version History</div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush small">
+                    {% for v in versions %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>Version {{ v.version_number }}</strong>
+                                <div class="text-muted">{{ v.change_notes }}</div>
+                            </div>
+                            <span class="text-muted">{{ v.created_at|date:"Y-m-d H:i" }}</span>
+                        </div>
+                    {% empty %}
+                        <div class="p-3 text-muted">No prior version snapshots recorded.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

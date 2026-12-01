@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}System Settings - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">12. System Settings & Policies</h3>
+        <p class="text-muted small mb-0">Platform timeouts, concurrency limits, and security controls</p>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Global Farm Configuration</div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Default Max Worker Concurrency</label>
+                        <input type="number" name="default_max_concurrency" class="form-control" value="4">
+                        <div class="form-text">Bounds simultaneous browser contexts spawned on this host.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Default Browser Navigation Timeout (ms)</label>
+                        <input type="number" name="browser_timeout_ms" class="form-control" value="30000">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">SSRF Strict Enforcement</label>
+                        <select name="ssrf_strict_mode" class="form-select">
+                            <option value="enabled" selected>Enabled (Blocks private CIDRs and 169.254.169.254)</option>
+                            <option value="permissive">Permissive (Log only)</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Save Settings</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Security Notice</div>
+            <div class="card-body small text-muted">
+                <p><strong>Strict Testing Rules:</strong></p>
+                <ul>
+                    <li>No CAPTCHA bypass scripts or deceptive human simulation heuristics.</li>
+                    <li>No stealth patches falsifying navigator identity.</li>
+                    <li>SSRF firewall blocks private subnets and metadata endpoints.</li>
+                    <li>Credential secrets and API tokens are encrypted with Fernet at rest.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

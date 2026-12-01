@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">{{ title }}</h3>
+    <a href="{% url 'provider_list' %}" class="btn btn-outline-secondary btn-sm">Back to Providers</a>
+</div>
+<div class="row"><div class="col-lg-7"><div class="card"><div class="card-body">
+    <form method="post">{% csrf_token %}
+        {% for field in form %}
+            <div class="mb-3"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary px-4">Save Provider</button>
+    </form>
+</div></div></div></div>
+<script>
+    document.querySelectorAll('input[type="text"], input[type="url"], input[type="password"], select').forEach(el => el.classList.add('form-control'));
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => el.classList.add('form-check-input'));
+</script>
+{% endblock %}

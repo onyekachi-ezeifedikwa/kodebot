@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Network Intelligence & Routing - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">7. Network Intelligence & Centralized Allocation Engine</h3>
+        <p class="text-muted small mb-0">Unified route table across Manual Proxies, External Providers, and Mobile Gateways (Strict: no silent fallback)</p>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Unified Network Routes ({{ routes.count }})</div>
+    <div class="card-body p-0">
+        <table class="table table-hover align-middle mb-0 small">
+            <thead class="table-light">
+                <tr><th>Route Name</th><th>Type</th><th>Eligibility</th><th>Active / Max Concurrency</th><th>Total Jobs Assigned</th><th>Latency</th><th class="text-end">Action</th></tr>
+            </thead>
+            <tbody>
+                {% for r in routes %}
+                    <tr>
+                        <td class="fw-semibold">{{ r.name }}</td>
+                        <td><span class="badge bg-light text-dark border">{{ r.get_route_type_display }}</span></td>
+                        <td>
+                            {% if r.is_eligible %}<span class="badge bg-success">Eligible</span>{% else %}<span class="badge bg-secondary">Unavailable</span>{% endif %}
+                        </td>
+                        <td>{{ r.active_concurrency }} / {{ r.concurrency_limit }}</td>
+                        <td>{{ r.total_assigned_jobs }}</td>
+                        <td>{{ r.latency_ms|floatformat:0 }} ms</td>
+                        <td class="text-end">
+                            <a href="{% url 'route_toggle' r.pk %}" class="btn btn-outline-secondary btn-sm py-0 px-2">
+                                {% if r.is_active %}Disable{% else %}Enable{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7" class="text-center py-4 text-muted">No routes synchronized.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Recent Allocation Audit Log</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0 small">
+            <thead class="table-light"><tr><th>Time</th><th>Session ID</th><th>Route</th><th>Strategy</th><th>Outcome</th></tr></thead>
+            <tbody>
+                {% for a in recent_allocations %}
+                    <tr>
+                        <td class="text-muted">{{ a.created_at|date:"Y-m-d H:i:s" }}</td>
+                        <td class="font-monospace">{{ a.session_id|stringformat:".8s" }}</td>
+                        <td>{{ a.route.name }}</td>
+                        <td><span class="badge bg-secondary-subtle text-secondary">{{ a.strategy }}</span></td>
+                        <td>{% if a.was_successful %}<span class="text-success">OK</span>{% else %}<span class="text-danger">{{ a.disconnect_reason|default:"Failed" }}</span>{% endif %}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">No route allocations logged yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

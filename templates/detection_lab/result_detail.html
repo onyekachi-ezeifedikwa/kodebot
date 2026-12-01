@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Detection Report #{{ result.pk }} - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Detection Report #{{ result.pk }} — {{ result.scenario.name }}</h3>
+        <p class="text-muted small mb-0">Profile: {{ result.profile.name }} | Route: {{ result.network_route.name|default:"Direct" }}</p>
+    </div>
+    <a href="{% url 'detection_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back to Lab</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Calculated Risk Score</div><div class="stat-val">{{ result.risk_score }} / 100</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Risk Classification</div><div class="stat-val">{{ result.risk_level }}</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Signals Flagged</div><div class="stat-val">{{ result.signals_detected_count }}</div></div></div>
+</div>
+
+<div class="alert alert-info small mb-4">
+    <strong>Evaluation Summary:</strong> {{ result.summary_explanation }}
+</div>
+
+<div class="card">
+    <div class="card-header">Observed Signals & Diagnostic Explanations</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 small">
+            <thead class="table-light"><tr><th>Category</th><th>Signal</th><th>Severity</th><th>Observed vs Expected</th><th>Explanation</th></tr></thead>
+            <tbody>
+                {% for sig in signals %}
+                    <tr>
+                        <td><span class="badge bg-light text-dark border">{{ sig.get_category_display }}</span></td>
+                        <td class="fw-bold font-monospace">{{ sig.signal_name }}</td>
+                        <td>
+                            {% if sig.severity == 'CRITICAL' %}<span class="badge bg-dark">Critical</span>
+                            {% elif sig.severity == 'HIGH' %}<span class="badge bg-danger">High</span>
+                            {% elif sig.severity == 'WARNING' %}<span class="badge bg-warning text-dark">Warning</span>
+                            {% else %}<span class="badge bg-info">Info</span>{% endif %}
+                        </td>
+                        <td>
+                            <div><strong>Obs:</strong> <code>{{ sig.observed_value }}</code></div>
+                            {% if sig.expected_value %}<div class="text-muted"><strong>Exp:</strong> {{ sig.expected_value }}</div>{% endif %}
+                        </td>
+                        <td>{{ sig.explanation }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5" class="text-center text-muted py-3">No signals observed.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

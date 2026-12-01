@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}System Monitoring & Telemetry - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">System Monitoring & Host Telemetry</h3>
+        <p class="text-muted small mb-0">Live CPU, RAM, active browser processes, and alert management</p>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">CPU Utilization</div><div class="stat-val">{{ current_cpu }}%</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Memory Usage</div><div class="stat-val">{{ current_ram_percent }}%</div><div class="small text-muted">{{ current_ram_used }} / {{ current_ram_total }} MB</div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-label">Active Browser Sessions</div><div class="stat-val text-primary">{{ active_sessions }}</div></div></div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Recent Host Snapshots</div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0 small">
+                    <thead class="table-light"><tr><th>Timestamp</th><th>CPU %</th><th>RAM Used (MB)</th><th>Active Sessions</th></tr></thead>
+                    <tbody>
+                        {% for m in metrics %}
+                            <tr>
+                                <td class="text-muted">{{ m.created_at|date:"Y-m-d H:i:s" }}</td>
+                                <td>{{ m.cpu_percent }}%</td>
+                                <td>{{ m.ram_used_mb }} MB</td>
+                                <td>{{ m.active_browser_sessions }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">System Alerts</div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush small">
+                    {% for a in alerts %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="badge {% if a.severity == 'CRITICAL' %}bg-danger{% else %}bg-warning text-dark{% endif %}">{{ a.severity }}</span>
+                                <strong>{{ a.title }}</strong>
+                                <div class="text-muted">{{ a.description }}</div>
+                            </div>
+                            {% if not a.is_resolved %}
+                                <a href="{% url 'alert_resolve' a.pk %}" class="btn btn-outline-success btn-sm py-0 px-2">Resolve</a>
+                            {% else %}
+                                <span class="badge bg-success-subtle text-success">Resolved</span>
+                            {% endif %}
+                        </div>
+                    {% empty %}
+                        <div class="p-3 text-muted text-center">No active alerts. System nominal.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

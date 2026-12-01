@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Worker {{ worker.name }} - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Worker Node: {{ worker.name }}</h3>
+        <p class="text-muted small mb-0">Hostname: {{ worker.hostname }} | Status: {{ worker.status }}</p>
+    </div>
+    <a href="{% url 'worker_list' %}" class="btn btn-outline-secondary btn-sm">Back to Workers</a>
+</div>
+
+<div class="card">
+    <div class="card-header">Recent Telemetry Heartbeats</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0 small">
+            <thead class="table-light">
+                <tr><th>Timestamp</th><th>CPU %</th><th>RAM Used (MB)</th><th>Active Browser Processes</th></tr>
+            </thead>
+            <tbody>
+                {% for hb in recent_heartbeats %}
+                    <tr>
+                        <td>{{ hb.created_at|date:"Y-m-d H:i:s" }}</td>
+                        <td>{{ hb.cpu_percent }}%</td>
+                        <td>{{ hb.ram_used_mb }} MB</td>
+                        <td>{{ hb.active_browser_processes }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">No heartbeats logged.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

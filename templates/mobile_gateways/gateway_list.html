@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Mobile Gateways - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">6. Self-Hosted Mobile Gateways</h3>
+        <p class="text-muted small mb-0">Physical Android smartphones & USB cellular modems behind CGNAT via Reverse SSH & WireGuard</p>
+    </div>
+    <a href="{% url 'gateway_create' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i> Register Gateway</a>
+</div>
+<div class="card">
+    <div class="card-header">Registered Hardware Gateways ({{ gateways.count }})</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr>
+                        <th>Device Name</th>
+                        <th>Carrier & Network</th>
+                        <th>Tunnel Architecture</th>
+                        <th>Loopback Port</th>
+                        <th>Observed Public IP</th>
+                        <th>Status</th>
+                        <th>Latency</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for gw in gateways %}
+                        <tr>
+                            <td><a href="{% url 'gateway_detail' gw.pk %}" class="fw-bold text-decoration-none">{{ gw.device_name }}</a></td>
+                            <td><strong>{{ gw.carrier }}</strong> <span class="badge bg-light text-dark border">{{ gw.connection_type }}</span></td>
+                            <td>{{ gw.get_tunnel_type_display }}</td>
+                            <td class="font-monospace">127.0.0.1:{{ gw.tunnel_bind_port }}</td>
+                            <td class="font-monospace">{{ gw.observed_public_ip|default:"-" }}</td>
+                            <td>
+                                {% if gw.status == 'ONLINE' %}<span class="badge bg-success">Online</span>
+                                {% elif gw.status == 'DEGRADED' %}<span class="badge bg-warning text-dark">Degraded</span>
+                                {% else %}<span class="badge bg-secondary">Offline</span>{% endif %}
+                            </td>
+                            <td>{{ gw.latency_ms|floatformat:0 }} ms</td>
+                            <td class="text-end text-nowrap">
+                                <a href="{% url 'gateway_detail' gw.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2">Config & Scripts</a>
+                                <a href="{% url 'gateway_probe' gw.pk %}" class="btn btn-outline-success btn-sm py-0 px-2">Probe</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="8" class="text-center py-4 text-muted">No mobile gateways registered yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

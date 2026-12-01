@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}Browser Sessions - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">2. Browser Sessions</h3>
+        <p class="text-muted small mb-0">Independent browser contexts, session lifecycles, and live telemetry</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'session_launch' %}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-play me-1"></i> Launch New Session
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center py-2">
+        <span>All Sessions ({{ sessions.count }})</span>
+        <div class="btn-group btn-group-sm">
+            <a href="{% url 'session_list' %}" class="btn btn-outline-secondary {% if not status_filter %}active{% endif %}">All</a>
+            <a href="?status=RUNNING" class="btn btn-outline-secondary {% if status_filter == 'RUNNING' %}active{% endif %}">Running</a>
+            <a href="?status=PAUSED" class="btn btn-outline-secondary {% if status_filter == 'PAUSED' %}active{% endif %}">Paused</a>
+            <a href="?status=CRASHED" class="btn btn-outline-secondary {% if status_filter == 'CRASHED' %}active{% endif %}">Crashed</a>
+            <a href="?status=TERMINATED" class="btn btn-outline-secondary {% if status_filter == 'TERMINATED' %}active{% endif %}">Terminated</a>
+        </div>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Session ID</th>
+                        <th>Profile / Engine</th>
+                        <th>Display Mode</th>
+                        <th>Current URL</th>
+                        <th>Network Route</th>
+                        <th>Status</th>
+                        <th>Started</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for s in sessions %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'session_detail' s.pk %}" class="fw-bold text-decoration-none font-monospace">
+                                    {{ s.session_id|stringformat:".8s" }}
+                                </a>
+                            </td>
+                            <td>
+                                <div>{{ s.profile.name }}</div>
+                                <span class="badge bg-secondary-subtle text-secondary">{{ s.profile.engine|upper }}</span>
+                            </td>
+                            <td>
+                                {% if s.display_mode == 'HEADFUL' %}
+                                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                                        <i class="fa-solid fa-desktop me-1"></i> Live Screen
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-light text-secondary border">
+                                        <i class="fa-solid fa-ghost me-1"></i> Background
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="text-truncate" style="max-width: 240px;">{{ s.current_url|default:"about:blank" }}</td>
+                            <td>{{ s.network_route.name|default:"Direct" }}</td>
+                            <td>
+                                {% if s.status == 'RUNNING' %}
+                                    <span class="badge bg-success">Running</span>
+                                {% elif s.status == 'PAUSED' %}
+                                    <span class="badge bg-warning text-dark">Paused</span>
+                                {% elif s.status == 'CRASHED' %}
+                                    <span class="badge bg-danger">Crashed ({{ s.crash_count }})</span>
+                                {% elif s.status == 'TERMINATED' %}
+                                    <span class="badge bg-secondary">Terminated</span>
+                                {% else %}
+                                    <span class="badge bg-info">{{ s.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-muted">{{ s.created_at|date:"Y-m-d H:i" }}</td>
+                            <td class="text-end">
+                                <a href="{% url 'session_detail' s.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2">Inspect</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">No browser sessions found.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

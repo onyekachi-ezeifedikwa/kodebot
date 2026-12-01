@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard Overview - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Platform Overview</h3>
+        <p class="text-muted small mb-0">High-fidelity browser testing infrastructure and centralized network orchestration</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'session_launch' %}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-play me-1"></i> Launch Session
+        </a>
+        <a href="{% url 'link_test_single' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-link me-1"></i> Verify Link
+        </a>
+    </div>
+</div>
+
+<!-- Primary Metrics Grid -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">Active Browser Sessions</div>
+            <div class="stat-val text-primary">{{ active_sessions }}</div>
+            <div class="small text-muted mt-1"><i class="fa-solid fa-layer-group me-1"></i> Across {{ total_profiles }} Profiles</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">Healthy Proxies</div>
+            <div class="stat-val text-success">{{ healthy_proxies }} <span class="fs-6 fw-normal text-muted">/ {{ total_proxies }}</span></div>
+            <div class="small text-muted mt-1"><i class="fa-solid fa-circle-exclamation text-danger me-1"></i> {{ offline_proxies }} Offline / Degraded</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">Online Workers</div>
+            <div class="stat-val text-info">{{ online_workers }} <span class="fs-6 fw-normal text-muted">/ {{ total_workers }}</span></div>
+            <div class="small text-muted mt-1"><i class="fa-solid fa-microchip me-1"></i> CPU: {{ cpu_percent }}% | RAM: {{ ram_percent }}%</div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="stat-card">
+            <div class="stat-label">Mobile Gateways</div>
+            <div class="stat-val text-warning">{{ online_gateways }} <span class="fs-6 fw-normal text-muted">/ {{ total_gateways }}</span></div>
+            <div class="small text-muted mt-1"><i class="fa-solid fa-tower-cell me-1"></i> 4G / 5G Reverse Tunnels</div>
+        </div>
+    </div>
+</div>
+
+<!-- Second Row: Jobs Telemetry & Hardware Gauges -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fa-solid fa-window-restore text-primary me-2"></i> Active & Recent Browser Sessions</span>
+                <a href="{% url 'session_list' %}" class="btn btn-link btn-sm p-0">View All</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>Session ID</th>
+                                <th>Profile</th>
+                                <th>Engine</th>
+                                <th>Status</th>
+                                <th>Route</th>
+                                <th>Started</th>
+                                <th class="text-end">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in recent_sessions %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'session_detail' s.pk %}" class="fw-semibold text-decoration-none">
+                                            #{{ s.session_id|stringformat:".8s" }}
+                                        </a>
+                                    </td>
+                                    <td>{{ s.profile.name }}</td>
+                                    <td><span class="badge bg-secondary-subtle text-secondary">{{ s.profile.engine }}</span></td>
+                                    <td>
+                                        {% if s.status == 'RUNNING' %}
+                                            <span class="badge bg-success">Running</span>
+                                        {% elif s.status == 'PAUSED' %}
+                                            <span class="badge bg-warning">Paused</span>
+                                        {% elif s.status == 'CRASHED' %}
+                                            <span class="badge bg-danger">Crashed</span>
+                                        {% else %}
+                                            <span class="badge bg-light text-dark border">{{ s.status }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="small">{{ s.network_route.name|default:"Direct" }}</td>
+                                    <td class="small text-muted">{{ s.created_at|timesince }} ago</td>
+                                    <td class="text-end">
+                                        <a href="{% url 'session_detail' s.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2">Inspect</a>
+                                    </td>
+                                </tr>
+                            {% empty %}
+                                <tr>
+                                    <td colspan="7" class="text-center py-4 text-muted">No browser sessions initiated yet.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hardware & Concurrency Health -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fa-solid fa-heart-pulse text-danger me-2"></i> Host Resource Telemetry
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>CPU Utilization</span>
+                        <strong>{{ cpu_percent }}%</strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar {% if cpu_percent > 80 %}bg-danger{% elif cpu_percent > 50 %}bg-warning{% else %}bg-primary{% endif %}" style="width: {{ cpu_percent }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Memory Consumption</span>
+                        <strong>{{ ram_used_mb }} MB / {{ ram_total_mb }} MB ({{ ram_percent }}%)</strong>
+                    </div>
+                    <div class="progress" style="height: 8px;">
+                        <div class="progress-bar {% if ram_percent > 85 %}bg-danger{% elif ram_percent > 65 %}bg-warning{% else %}bg-info{% endif %}" style="width: {{ ram_percent }}%;"></div>
+                    </div>
+                </div>
+
+                <div class="border-top pt-3">
+                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Automation Workflows</h6>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Running Jobs:</span>
+                        <span class="badge bg-primary">{{ running_jobs }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>Completed Jobs:</span>
+                        <span class="badge bg-success">{{ completed_jobs }}</span>
+                    </div>
+                    <div class="d-flex justify-content-between small">
+                        <span>Failed Jobs:</span>
+                        <span class="badge bg-danger">{{ failed_jobs }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Third Row: Recent Activity Audit Trail -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span><i class="fa-solid fa-clock-rotate-left me-2"></i> System Activity Audit Trail</span>
+        <a href="{% url 'audit_logs' %}" class="btn btn-link btn-sm p-0">Full Audit Log</a>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>User</th>
+                        <th>Module</th>
+                        <th>Action</th>
+                        <th>Description</th>
+                        <th>IP Address</th>
+                    </tr>
+                </thead>
+                <tbody class="small">
+                    {% for a in recent_activities %}
+                        <tr>
+                            <td class="text-muted">{{ a.created_at|date:"Y-m-d H:i:s" }}</td>
+                            <td>{{ a.user.username|default:"System Engine" }}</td>
+                            <td><span class="badge bg-secondary-subtle text-secondary">{{ a.module }}</span></td>
+                            <td><span class="badge bg-light text-dark border">{{ a.action }}</span></td>
+                            <td>{{ a.description }}</td>
+                            <td class="text-muted">{{ a.ip_address|default:"-" }}</td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-3 text-muted">No audit activity logged yet.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">{{ title }}</h3>
+    <a href="{% url 'gateway_list' %}" class="btn btn-outline-secondary btn-sm">Back to Gateways</a>
+</div>
+<div class="row"><div class="col-lg-7"><div class="card"><div class="card-body">
+    <form method="post">{% csrf_token %}
+        {% for field in form %}
+            <div class="mb-3">
+                <label class="form-label small fw-semibold">{{ field.label }}</label>
+                {{ field }}
+                {% if field.help_text %}<div class="form-text">{{ field.help_text }}</div>{% endif %}
+                {% if field.errors %}<div class="text-danger small">{{ field.errors }}</div>{% endif %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary px-4">Save Gateway</button>
+    </form>
+</div></div></div></div>
+<script>
+    document.querySelectorAll('input[type="text"], input[type="number"], input[type="password"], select').forEach(el => el.classList.add('form-control'));
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => el.classList.add('form-check-input'));
+</script>
+{% endblock %}

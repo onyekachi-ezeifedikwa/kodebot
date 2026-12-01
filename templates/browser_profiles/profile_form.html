@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">{{ title }}</h3>
+        <p class="text-muted small mb-0">The configuration engine automatically validates dimension consistency and engine compatibility</p>
+    </div>
+    <a href="{% url 'profile_list' %}" class="btn btn-outline-secondary btn-sm">Back to Profiles</a>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">Profile Parameters</div>
+            <div class="card-body">
+                {% if form.errors %}
+                    <div class="alert alert-danger">
+                        <strong>Configuration Validation Failed:</strong>
+                        <ul class="mb-0">
+                            {% for field, errors in form.errors.items %}
+                                {% for error in errors %}
+                                    <li>{{ error }}</li>
+                                {% endfor %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Profile Name</label>
+                            {{ form.name }}
+                            <div class="form-text">{{ form.name.errors }}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Engine</label>
+                            {{ form.engine }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">Description</label>
+                        {{ form.description }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">User-Agent</label>
+                        {{ form.user_agent }}
+                        <div class="form-text">Must match the selected browser engine architecture.</div>
+                    </div>
+
+                    <h6 class="border-top pt-3 text-muted small fw-bold text-uppercase">Dimensions & Screen</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Viewport Width (px)</label>
+                            {{ form.viewport_width }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Viewport Height (px)</label>
+                            {{ form.viewport_height }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Screen Width (px)</label>
+                            {{ form.screen_width }}
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Screen Height (px)</label>
+                            {{ form.screen_height }}
+                        </div>
+                    </div>
+
+                    <h6 class="border-top pt-3 text-muted small fw-bold text-uppercase">Emulation & Touch (Identified as Emulation)</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Device Scale Factor</label>
+                            {{ form.device_scale_factor }}
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-4">
+                                {{ form.is_mobile }}
+                                <label class="form-check-label small fw-semibold">Is Mobile Viewport</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mt-4">
+                                {{ form.has_touch }}
+                                <label class="form-check-label small fw-semibold">Has Touch Enabled</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <div class="form-check mt-2">
+                                {{ form.is_emulated }}
+                                <label class="form-check-label small fw-semibold">Device Emulation Profile</label>
+                            </div>
+                        </div>
+                        <div class="col-md-8">
+                            <label class="form-label small fw-semibold">Emulated Device Name</label>
+                            {{ form.emulated_device_name }}
+                        </div>
+                    </div>
+
+                    <h6 class="border-top pt-3 text-muted small fw-bold text-uppercase">Localization & Permissions</h6>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Locale</label>
+                            {{ form.locale }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Timezone ID</label>
+                            {{ form.timezone_id }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Accept Languages</label>
+                            {{ form.languages_str }}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4">Save Configuration</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">Validation Engine Rules</div>
+            <div class="card-body small text-muted">
+                <p>The configuration engine verifies:</p>
+                <ul>
+                    <li>Viewport dimensions cannot exceed screen dimensions.</li>
+                    <li>Mobile emulation requires touch events enabled.</li>
+                    <li>User-Agent must align with the chosen engine (Gecko for Firefox, WebKit for Safari, Chrome for Chromium).</li>
+                    <li>All test snapshots are immutably archived into Version History.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Apply bootstrap styling to django form controls
+    document.querySelectorAll('input[type="text"], input[type="number"], select, textarea').forEach(el => {
+        el.classList.add('form-control');
+    });
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => {
+        el.classList.add('form-check-input');
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Browser Profiles - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">3. Browser Configuration Profiles</h3>
+        <p class="text-muted small mb-0">High-fidelity, validated browser environments for reproducible compatibility testing</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'apply_presets' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="fa-solid fa-download me-1"></i> Import Standard Presets
+        </a>
+        <a href="{% url 'profile_create' %}" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-plus me-1"></i> Create Profile
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Configured Profiles ({{ profiles.count }})</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light small">
+                    <tr>
+                        <th>Profile Name</th>
+                        <th>Engine</th>
+                        <th>Dimensions</th>
+                        <th>Type / Emulation</th>
+                        <th>Locale / Timezone</th>
+                        <th>Version</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in profiles %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'profile_detail' p.pk %}" class="fw-semibold text-decoration-none">
+                                    {{ p.name }}
+                                </a>
+                                {% if p.description %}
+                                    <div class="small text-muted text-truncate" style="max-width: 250px;">{{ p.description }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="badge {% if p.engine == 'chromium' %}bg-primary{% elif p.engine == 'firefox' %}bg-warning text-dark{% else %}bg-info text-dark{% endif %}">
+                                    {{ p.engine|upper }}
+                                </span>
+                            </td>
+                            <td class="small">
+                                <strong>{{ p.viewport_width }}x{{ p.viewport_height }}</strong>
+                                <span class="text-muted">({{ p.screen_width }}x{{ p.screen_height }})</span>
+                            </td>
+                            <td>
+                                {% if p.is_emulated %}
+                                    <span class="badge bg-purple-subtle text-purple border">
+                                        <i class="fa-solid fa-mobile-screen me-1"></i> Emulated: {{ p.emulated_device_name }}
+                                    </span>
+                                {% else %}
+                                    <span class="badge bg-light text-dark border">
+                                        <i class="fa-solid fa-desktop me-1"></i> Desktop Native
+                                    </span>
+                                {% endif %}
+                            </td>
+                            <td class="small">{{ p.locale }} / {{ p.timezone_id }}</td>
+                            <td><span class="badge bg-secondary-subtle text-secondary">v{{ p.version }}</span></td>
+                            <td class="text-end">
+                                <a href="{% url 'profile_edit' p.pk %}" class="btn btn-outline-secondary btn-sm py-0 px-2">Edit</a>
+                                <a href="{% url 'profile_delete' p.pk %}" class="btn btn-outline-danger btn-sm py-0 px-2">Delete</a>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center py-4 text-muted">
+                                No profiles configured yet. Click <strong>Import Standard Presets</strong> to load standard desktop and mobile profiles.
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

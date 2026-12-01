@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Automation Job #{{ job.pk }} - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Job #{{ job.pk }} — {{ job.workflow.name }}</h3>
+        <p class="text-muted small mb-0">Session: #{{ job.session.session_id|stringformat:".8s" }} | Status: <strong>{{ job.status }}</strong></p>
+    </div>
+    <a href="{% url 'workflow_list' %}" class="btn btn-outline-secondary btn-sm">Back to Workflows</a>
+</div>
+{% if job.error_message %}
+    <div class="alert alert-danger small"><strong>Error:</strong> {{ job.error_message }}</div>
+{% endif %}
+<div class="card">
+    <div class="card-header">Step Execution Log ({{ job.current_step_index }} / {{ job.total_steps }})</div>
+    <div class="card-body p-0">
+        <table class="table table-sm mb-0 small font-monospace">
+            <thead class="table-light"><tr><th>Time</th><th>Step</th><th>Action</th><th>Detail</th></tr></thead>
+            <tbody>
+                {% for entry in job.execution_log %}
+                    <tr>
+                        <td class="text-muted">{{ entry.timestamp }}</td>
+                        <td>{{ entry.step }}</td>
+                        <td><span class="badge bg-secondary-subtle text-secondary">{{ entry.action }}</span></td>
+                        <td>{{ entry.detail }}</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">No execution log entries.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

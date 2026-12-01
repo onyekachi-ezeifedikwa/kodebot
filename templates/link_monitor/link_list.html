@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Link Testing & Redirect Verification - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">8. Tracking-Link Testing & Verification</h3>
+        <p class="text-muted small mb-0">Audits redirect chains, final destinations, DNS resolution, SSL certificates, and page load times</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'link_test_bulk' %}" class="btn btn-outline-secondary btn-sm">Bulk Test</a>
+        <a href="{% url 'link_test_single' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-link me-1"></i> Verify Single URL</a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">Recent Link Verification Jobs</div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 small">
+                <thead class="table-light">
+                    <tr><th>ID</th><th>Original URL</th><th>Final HTTP</th><th>SSL</th><th>Load Time</th><th>Status</th><th class="text-end">Report</th></tr>
+                </thead>
+                <tbody>
+                    {% for j in jobs %}
+                        <tr>
+                            <td>#{{ j.pk }}</td>
+                            <td class="text-truncate" style="max-width: 280px;">{{ j.original_url }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ j.final_http_status|default:"-" }}</span></td>
+                            <td>{% if j.is_ssl_valid %}<span class="text-success">Valid</span>{% else %}<span class="text-danger">Invalid</span>{% endif %}</td>
+                            <td>{{ j.total_load_time_ms|floatformat:0 }} ms</td>
+                            <td>
+                                {% if j.status == 'COMPLETED' %}<span class="badge bg-success">Completed</span>
+                                {% elif j.status == 'FAILED' %}<span class="badge bg-danger">Failed</span>
+                                {% else %}<span class="badge bg-info">{{ j.status }}</span>{% endif %}
+                            </td>
+                            <td class="text-end"><a href="{% url 'link_detail' j.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2">Inspect</a></td>
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="7" class="text-center py-4 text-muted">No link verification tests run yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Automation Workflows - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Automation Workflows</h3>
+        <p class="text-muted small mb-0">Event-driven Playwright test sequences with form interaction, clicks, and DOM capture</p>
+    </div>
+    <a href="{% url 'workflow_create' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus me-1"></i> Create Workflow</a>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Saved Workflows ({{ workflows.count }})</div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light"><tr><th>Name</th><th>Steps</th><th class="text-end">Actions</th></tr></thead>
+                    <tbody>
+                        {% for wf in workflows %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ wf.name }}</div>
+                                    <div class="text-muted text-truncate" style="max-width: 220px;">{{ wf.target_url }}</div>
+                                </td>
+                                <td><span class="badge bg-light text-dark border">{{ wf.steps|length }} steps</span></td>
+                                <td class="text-end text-nowrap">
+                                    <a href="{% url 'workflow_run' wf.pk %}" class="btn btn-success btn-sm py-0 px-2">Run</a>
+                                    <a href="{% url 'workflow_edit' wf.pk %}" class="btn btn-outline-secondary btn-sm py-0 px-2">Edit</a>
+                                </td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center py-4 text-muted">No automation workflows defined yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">Recent Automation Jobs</div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light"><tr><th>Job</th><th>Workflow</th><th>Status</th><th>Time</th></tr></thead>
+                    <tbody>
+                        {% for j in jobs %}
+                            <tr>
+                                <td><a href="{% url 'job_detail' j.pk %}" class="fw-bold text-decoration-none">#{{ j.pk }}</a></td>
+                                <td>{{ j.workflow.name }}</td>
+                                <td>
+                                    {% if j.status == 'COMPLETED' %}<span class="badge bg-success">Completed</span>
+                                    {% elif j.status == 'FAILED' %}<span class="badge bg-danger">Failed</span>
+                                    {% else %}<span class="badge bg-info">{{ j.status }}</span>{% endif %}
+                                </td>
+                                <td class="text-muted">{{ j.created_at|timesince }} ago</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="4" class="text-center py-4 text-muted">No jobs executed yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}Session {{ session.session_id|stringformat:".8s" }} - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">
+            Session <span class="font-monospace">#{{ session.session_id|stringformat:".8s" }}</span>
+            <span class="badge {% if session.status == 'RUNNING' %}bg-success{% elif session.status == 'PAUSED' %}bg-warning text-dark{% elif session.status == 'CRASHED' %}bg-danger{% else %}bg-secondary{% endif %} fs-6">
+                {{ session.status }}
+            </span>
+        </h3>
+        <p class="text-muted small mb-0">
+            Mode: <strong>{% if session.display_mode == 'HEADFUL' %}<span class="text-success"><i class="fa-solid fa-desktop"></i> Live Desktop Screen Mode</span>{% else %}<span class="text-primary"><i class="fa-solid fa-ghost"></i> Background Mode</span>{% endif %}</strong> |
+            Profile: <strong>{{ session.profile.name }}</strong> ({{ session.profile.engine|upper }}) |
+            Route: <strong>{{ session.network_route.name|default:"Direct" }}</strong>
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        {% if session.status == 'RUNNING' %}
+            <a href="{% url 'session_screenshot' session.pk %}" class="btn btn-outline-primary btn-sm"><i class="fa-solid fa-camera me-1"></i> Screenshot</a>
+            <a href="{% url 'session_pause' session.pk %}" class="btn btn-outline-warning btn-sm"><i class="fa-solid fa-pause me-1"></i> Pause</a>
+        {% elif session.status == 'PAUSED' %}
+            <a href="{% url 'session_resume' session.pk %}" class="btn btn-outline-success btn-sm"><i class="fa-solid fa-play me-1"></i> Resume</a>
+        {% endif %}
+        <a href="{% url 'session_restart' session.pk %}" class="btn btn-outline-info btn-sm"><i class="fa-solid fa-rotate-right me-1"></i> Restart</a>
+        {% if session.status != 'TERMINATED' %}
+            <a href="{% url 'session_terminate' session.pk %}" class="btn btn-danger btn-sm"><i class="fa-solid fa-stop me-1"></i> Terminate</a>
+        {% endif %}
+    </div>
+</div>
+
+{% if session.last_error %}
+    <div class="alert alert-danger small">
+        <strong>Last Session Error:</strong> {{ session.last_error }}
+    </div>
+{% endif %}
+
+<!-- Live Navigation Control Bar -->
+{% if session.status == 'RUNNING' %}
+<div class="card mb-4">
+    <div class="card-body py-2">
+        <form method="post" action="{% url 'session_navigate' session.pk %}" class="d-flex gap-2">
+            {% csrf_token %}
+            <input type="url" name="target_url" class="form-control form-control-sm" value="{{ session.current_url }}" placeholder="https://..." required>
+            <button type="submit" class="btn btn-primary btn-sm px-3 text-nowrap">Navigate</button>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <!-- Screenshots -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">Captured Screenshots ({{ screenshots.count }})</div>
+            <div class="card-body">
+                {% for shot in screenshots %}
+                    <div class="mb-3 border rounded p-2">
+                        <div class="small fw-semibold mb-1">{{ shot.caption }} <span class="text-muted fw-normal">({{ shot.created_at|date:"H:i:s" }})</span></div>
+                        <img src="{{ shot.image.url }}" class="img-fluid rounded border" alt="Session screenshot">
+                    </div>
+                {% empty %}
+                    <p class="text-muted small mb-0">No screenshots captured yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation History & Tabs -->
+    <div class="col-lg-6">
+        <div class="card mb-3">
+            <div class="card-header">Navigation History</div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0 small">
+                    <thead class="table-light">
+                        <tr><th>Status</th><th>URL</th><th>Load Time</th></tr>
+                    </thead>
+                    <tbody>
+                        {% for h in history %}
+                            <tr>
+                                <td><span class="badge bg-light text-dark border">{{ h.http_status|default:"-" }}</span></td>
+                                <td class="text-truncate" style="max-width: 250px;">{{ h.url }}</td>
+                                <td>{{ h.load_time_ms }} ms</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">No navigation history.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">Console & Failed Requests</div>
+            <div class="card-body p-0">
+                <div class="p-3 small">
+                    <h6 class="fw-bold text-muted text-uppercase" style="font-size: 0.72rem;">Console Logs ({{ console_logs.count }})</h6>
+                    {% for c in console_logs %}
+                        <div class="font-monospace mb-1">
+                            <span class="badge {% if c.level == 'error' %}bg-danger{% elif c.level == 'warning' %}bg-warning text-dark{% else %}bg-secondary{% endif %}">{{ c.level }}</span>
+                            {{ c.message }}
+                        </div>
+                    {% empty %}
+                        <div class="text-muted mb-3">No console output captured.</div>
+                    {% endfor %}
+
+                    <h6 class="fw-bold text-muted text-uppercase mt-3" style="font-size: 0.72rem;">Failed Requests ({{ failed_requests.count }})</h6>
+                    {% for f in failed_requests %}
+                        <div class="font-monospace text-danger mb-1">
+                            [{{ f.method }}] {{ f.url }} — {{ f.error_text }}
+                        </div>
+                    {% empty %}
+                        <div class="text-muted">No failed network requests.</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

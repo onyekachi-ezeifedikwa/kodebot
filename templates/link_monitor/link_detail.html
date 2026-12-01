@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Link Report #{{ job.pk }} - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Link Verification Report #{{ job.pk }}</h3>
+        <p class="text-muted small mb-0">Original: <code>{{ job.original_url }}</code></p>
+    </div>
+    <a href="{% url 'link_list' %}" class="btn btn-outline-secondary btn-sm">Back to Link Testing</a>
+</div>
+
+{% if job.error_message %}
+    <div class="alert alert-danger small"><strong>Error:</strong> {{ job.error_message }}</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3"><div class="stat-card"><div class="stat-label">Final Status</div><div class="stat-val">{{ job.final_http_status|default:"ERR" }}</div></div></div>
+    <div class="col-md-3"><div class="stat-card"><div class="stat-label">Total Load Time</div><div class="stat-val">{{ job.total_load_time_ms|floatformat:0 }} ms</div></div></div>
+    <div class="col-md-3"><div class="stat-card"><div class="stat-label">DNS Resolution</div><div class="stat-val">{{ job.dns_resolution_time_ms|floatformat:0 }} ms</div><div class="small text-muted">IP: {{ job.resolved_ip|default:"-" }}</div></div></div>
+    <div class="col-md-3"><div class="stat-card"><div class="stat-label">SSL Status</div><div class="stat-val {% if job.is_ssl_valid %}text-success{% else %}text-danger{% endif %}">{{ job.is_ssl_valid|yesno:"Valid,Invalid" }}</div><div class="small text-muted text-truncate">{{ job.ssl_issuer|default:job.ssl_error }}</div></div></div>
+</div>
+
+<div class="card">
+    <div class="card-header">Full Redirect Chain ({{ hops.count }} hops)</div>
+    <div class="card-body p-0">
+        <table class="table table-hover mb-0 small">
+            <thead class="table-light"><tr><th>Hop</th><th>HTTP Status</th><th>URL</th><th>Response Time</th></tr></thead>
+            <tbody>
+                {% for h in hops %}
+                    <tr>
+                        <td><strong>#{{ h.hop_index }}</strong></td>
+                        <td><span class="badge {% if h.status_code < 300 %}bg-success{% elif h.status_code < 400 %}bg-warning text-dark{% else %}bg-danger{% endif %}">{{ h.status_code }}</span></td>
+                        <td class="text-break font-monospace">{{ h.url }}</td>
+                        <td>{{ h.response_time_ms }} ms</td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="text-center text-muted py-3">No redirect hops recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

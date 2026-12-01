@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Authorized Detection Laboratory - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">9. Authorized Bot-Detection Laboratory</h3>
+        <p class="text-muted small mb-0">Evaluates observable automation indicators, configuration contradictions, and network reputation signals on owned/authorized staging targets</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="{% url 'scenario_create' %}" class="btn btn-outline-secondary btn-sm"><i class="fa-solid fa-plus me-1"></i> New Scenario</a>
+        <a href="{% url 'run_evaluation' %}" class="btn btn-primary btn-sm"><i class="fa-solid fa-flask me-1"></i> Run Evaluation</a>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Authorized Staging Scenarios ({{ scenarios.count }})</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 small">
+                    <thead class="table-light"><tr><th>Name</th><th>Target Staging URL</th></tr></thead>
+                    <tbody>
+                        {% for s in scenarios %}
+                            <tr>
+                                <td class="fw-semibold">{{ s.name }}</td>
+                                <td class="font-monospace text-truncate" style="max-width: 200px;">{{ s.target_staging_url }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="2" class="text-center py-4 text-muted">No scenarios configured.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Detection Evaluation Results</div>
+            <div class="card-body p-0">
+                <table class="table table-hover align-middle mb-0 small">
+                    <thead class="table-light"><tr><th>Scenario</th><th>Profile</th><th>Risk Score</th><th>Level</th><th class="text-end">Report</th></tr></thead>
+                    <tbody>
+                        {% for r in results %}
+                            <tr>
+                                <td class="fw-semibold">{{ r.scenario.name }}</td>
+                                <td>{{ r.profile.name }}</td>
+                                <td><strong>{{ r.risk_score }} / 100</strong></td>
+                                <td>
+                                    {% if r.risk_level == 'LOW' %}<span class="badge bg-success">Low</span>
+                                    {% elif r.risk_level == 'MEDIUM' %}<span class="badge bg-warning text-dark">Medium</span>
+                                    {% elif r.risk_level == 'HIGH' %}<span class="badge bg-danger">High</span>
+                                    {% else %}<span class="badge bg-dark">Critical</span>{% endif %}
+                                </td>
+                                <td class="text-end"><a href="{% url 'detection_result_detail' r.pk %}" class="btn btn-outline-primary btn-sm py-0 px-2">Inspect</a></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="5" class="text-center py-4 text-muted">No evaluations executed yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

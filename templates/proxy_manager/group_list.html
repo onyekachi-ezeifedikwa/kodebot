@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Proxy Groups - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Proxy Groups</h3>
+    <a href="{% url 'proxy_list' %}" class="btn btn-outline-secondary btn-sm">Back to Proxies</a>
+</div>
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card">
+            <div class="card-header">Existing Groups</div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0 small">
+                    <thead class="table-light"><tr><th>Name</th><th>Description</th><th>Proxies</th></tr></thead>
+                    <tbody>
+                        {% for g in groups %}
+                            <tr>
+                                <td class="fw-semibold">{{ g.name }}</td>
+                                <td>{{ g.description|default:"-" }}</td>
+                                <td><span class="badge bg-primary">{{ g.proxies.count }}</span></td>
+                            </tr>
+                        {% empty %}
+                            <tr><td colspan="3" class="text-center text-muted py-3">No groups created.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="card">
+            <div class="card-header">Create New Group</div>
+            <div class="card-body">
+                <form method="post">{% csrf_token %}
+                    {% for field in form %}
+                        <div class="mb-3"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>
+                    {% endfor %}
+                    <button type="submit" class="btn btn-primary btn-sm">Create Group</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    document.querySelectorAll('input[type="text"], textarea').forEach(el => el.classList.add('form-control'));
+    document.querySelectorAll('input[type="checkbox"]').forEach(el => el.classList.add('form-check-input'));
+</script>
+{% endblock %}

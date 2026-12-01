@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Run Workflow {{ workflow.name }} - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Execute Workflow: {{ workflow.name }}</h3>
+    <a href="{% url 'workflow_list' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+<div class="row"><div class="col-lg-6"><div class="card"><div class="card-body">
+    <p class="small text-muted">Target URL: <code>{{ workflow.target_url }}</code> ({{ workflow.steps|length }} steps)</p>
+    <form method="post">{% csrf_token %}
+        <div class="mb-3"><label class="form-label small fw-semibold">{{ form.session.label }}</label>{{ form.session }}</div>
+        <button type="submit" class="btn btn-success px-4"><i class="fa-solid fa-play me-1"></i> Execute Now</button>
+    </form>
+</div></div></div></div>
+<script>document.querySelectorAll('select').forEach(el => el.classList.add('form-control'));</script>
+{% endblock %}

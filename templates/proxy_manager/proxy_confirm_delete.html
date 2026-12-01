@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Delete Proxy - Browser Farm{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header bg-danger-subtle text-danger fw-bold">Confirm Proxy Deletion</div>
+            <div class="card-body">
+                <p>Remove proxy <code>{{ proxy.host }}:{{ proxy.port }}</code>?</p>
+                <form method="post">{% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <a href="{% url 'proxy_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

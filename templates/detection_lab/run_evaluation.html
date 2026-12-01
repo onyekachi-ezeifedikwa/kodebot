@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Run Detection Evaluation - Browser Farm{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold mb-0">Run Authorized Bot-Detection Evaluation</h3>
+    <a href="{% url 'detection_dashboard' %}" class="btn btn-outline-secondary btn-sm">Back</a>
+</div>
+<div class="row"><div class="col-lg-7"><div class="card"><div class="card-body">
+    <form method="post">{% csrf_token %}
+        {% for field in form %}
+            <div class="mb-3"><label class="form-label small fw-semibold">{{ field.label }}</label>{{ field }}</div>
+        {% endfor %}
+        <button type="submit" class="btn btn-primary px-4"><i class="fa-solid fa-flask me-1"></i> Evaluate Signals</button>
+    </form>
+</div></div></div></div>
+<script>document.querySelectorAll('select').forEach(el => el.classList.add('form-control'));</script>
+{% endblock %}

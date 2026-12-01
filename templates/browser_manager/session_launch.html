@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+
+{% block title %}Launch Browser Session - Browser Farm{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="fw-bold mb-1">Launch Browser Session</h3>
+        <p class="text-muted small mb-0">Choose between Background Execution (Headless) or Live Desktop Screen Execution (Headful)</p>
+    </div>
+    <a href="{% url 'session_list' %}" class="btn btn-outline-secondary btn-sm">Back to Sessions</a>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+
+    <!-- Mode Selector Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100 border-2 shadow-sm mode-card" id="card-headless" onclick="selectMode('HEADLESS')">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <input class="form-check-input mt-0" type="radio" name="display_mode" id="mode_headless" value="HEADLESS" checked>
+                        <label class="form-check-label fw-bold fs-5 text-primary" for="mode_headless">
+                            <i class="fa-solid fa-ghost me-1"></i> Section 1: Background Mode
+                        </label>
+                    </div>
+                    <p class="text-muted small mb-2">
+                        Runs completely behind the scenes in system memory without opening any window on your desktop.
+                    </p>
+                    <ul class="small text-secondary ps-3 mb-0">
+                        <li>Zero desktop disruption (silent background run)</li>
+                        <li>Lowest CPU and RAM consumption</li>
+                        <li>Best for bulk link audits and automated background jobs</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100 border-2 shadow-sm mode-card" id="card-headful" onclick="selectMode('HEADFUL')">
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2 mb-2">
+                        <input class="form-check-input mt-0" type="radio" name="display_mode" id="mode_headful" value="HEADFUL">
+                        <label class="form-check-label fw-bold fs-5 text-success" for="mode_headful">
+                            <i class="fa-solid fa-desktop me-1"></i> Section 2: Live Screen Mode
+                        </label>
+                    </div>
+                    <p class="text-muted small mb-2">
+                        Pops up a real browser window on your Windows desktop so you can watch everything happen live.
+                    </p>
+                    <ul class="small text-secondary ps-3 mb-0">
+                        <li>Watch the browser navigate, click, and type in real time</li>
+                        <li>Configurable pacing delay so actions are easy to follow</li>
+                        <li>Best for visual debugging and interactive demonstrations</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Parameters Card -->
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header fw-bold">Session Parameters</div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ form.profile.label }}</label>
+                        {{ form.profile }}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ form.initial_url.label }}</label>
+                        {{ form.initial_url }}
+                        <div class="form-text">{{ form.initial_url.help_text }}</div>
+                    </div>
+
+                    <div class="row g-3 mb-3" id="pacing-row">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">{{ form.slow_mo_ms.label }}</label>
+                            {{ form.slow_mo_ms }}
+                            <div class="form-text">{{ form.slow_mo_ms.help_text }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold">{{ form.network_strategy.label }}</label>
+                            {{ form.network_strategy }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">{{ form.explicit_route.label }}</label>
+                        {{ form.explicit_route }}
+                    </div>
+
+                    <div class="form-check mb-2">
+                        {{ form.is_persistent }}
+                        <label class="form-check-label small fw-semibold">{{ form.is_persistent.label }}</label>
+                    </div>
+
+                    <div class="form-check mb-4">
+                        {{ form.auto_profile }}
+                        <label class="form-check-label small fw-semibold">{{ form.auto_profile.label }}</label>
+                        <div class="form-text">{{ form.auto_profile.help_text }}</div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary px-4 py-2 fw-semibold">
+                        <i class="fa-solid fa-play me-1"></i> Start Execution
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    document.querySelectorAll('input[type="text"], input[type="url"], input[type="number"], select').forEach(el => el.classList.add('form-control'));
+
+    function selectMode(mode) {
+        if (mode === 'HEADLESS') {
+            document.getElementById('mode_headless').checked = true;
+            document.getElementById('card-headless').classList.add('border-primary');
+            document.getElementById('card-headful').classList.remove('border-success');
+        } else {
+            document.getElementById('mode_headful').checked = true;
+            document.getElementById('card-headful').classList.add('border-success');
+            document.getElementById('card-headless').classList.remove('border-primary');
+        }
+    }
+    selectMode('HEADLESS');
+</script>
+{% endblock %}
